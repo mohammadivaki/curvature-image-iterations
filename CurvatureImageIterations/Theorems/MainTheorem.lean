@@ -1,4 +1,5 @@
 import CurvatureImageIterations.Operators.CurvatureImage
+import CurvatureImageIterations.ConvexGeometry.EntropyPoint
 
 /-!
 # Proof of Theorem 1.1 (Section 4: Passing to a Limit)
@@ -18,6 +19,7 @@ Mohammad N. Ivaki's *Iterations of curvature images* (Mathematika 66 (2020), 640
 * `ellipsoid_minimalPosition_is_ball`: Mathlib-native proof that an origin-centered ellipsoid
   in minimal surface area position is an origin-centered ball (using an explicit `SL(n)`
   normalization + coordinate reflection when `det A < 0`).
+* `tendsto_vol_ratio_of_volume_product`: the volume-product argument on p. 9 for `p = -n`.
 * `theorem_1_1_part3`: **Theorem 1.1 (3)** — existence of `ℓ_i ∈ SL(n)` such that the full
   sequence `ℓ_i Λ^i K` converges in Hausdorff distance to an origin-centered ball (`p = -n`).
 -/
@@ -32,7 +34,7 @@ noncomputable section
 /-! ### External analytic / geometric inputs cited in Section 4 -/
 
 /-- [Ivaki2016, Theorem 7.4]: given the monotonicity of `𝒜_p^φ` and uniform positive volume bounds
-from Lemma 3.3, the iterates `(Λ_p^φ)^i K` satisfy uniform `C⁰` support-function bounds
+from Lemma 3.5, the iterates `(Λ_p^φ)^i K` satisfy uniform `C⁰` support-function bounds
 `0 < a ≤ h_{(Λ_p^φ)^i K} ≤ b` (Eq. (4.1)). -/
 def Ivaki2016C0Estimate {n : ℕ} {hn : 0 < n} {ctx : MixedVolumeContext n}
     {p : ℝ} {φ : PosContSphere n} (Λ : CurvatureImageOp hn ctx p φ)
@@ -588,6 +590,53 @@ structure AffineCurvatureContext {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeCon
     Λ.op L = L →
     ∃ A : E n ≃ₗ[ℝ] E n, L = linearImage (A : E n →ₗ[ℝ] E n) (unitBall n)
 
+/-- The Blaschke–Santaló bound at the origin when the Santaló point is zero. -/
+theorem volume_product_le_of_santalo_zero {n : ℕ} (hn2 : 2 ≤ n)
+    (hBS : BlaschkeSantaloIneq n) {K : ConvexBody (E n)} (hK : HasOriginInInterior K)
+    (hc : SatisfiesCentroidCond (-(n : ℝ)) (PosContSphere.one n) K) :
+    vol K * vol (polarBody K hK) ≤ vol (unitBall n) ^ 2 := by
+  obtain ⟨s, hs, hbound⟩ := hBS K hK
+  have hmin := (santalo_zero_iff_centroid hn2 hK).mpr hc s hs
+  exact (mul_le_mul_of_nonneg_left hmin (vol_nonneg K)).trans hbound
+
+/-- The volume products `Pᵢ = V(Λⁱ K) V((Λⁱ K)°)` increase to a positive finite limit.
+Since `Pᵢ / Pᵢ₊₁ ≤ V(Λⁱ⁺¹ K) / V(Λⁱ K) ≤ 1`, the volume ratios tend to one. -/
+theorem tendsto_vol_ratio_of_volume_product {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)
+    (Λ : CurvatureImageOp (Nat.lt_of_lt_of_le (by decide) hn2) ctx (-(n : ℝ)) (PosContSphere.one n))
+    (hBS : BlaschkeSantaloIneq n) {K : ConvexBody (E n)} (hK : HasOriginInInterior K)
+    (hc : SatisfiesCentroidCond (-(n : ℝ)) (PosContSphere.one n) K) :
+    Tendsto (fun i => vol (Λ.op^[i + 1] K) / vol (Λ.op^[i] K)) atTop (𝓝 1) := by
+  let V : ℕ → ℝ := fun i => vol (Λ.op^[i] K)
+  let P : ℕ → ℝ := fun i =>
+    V i * vol (polarBody (Λ.op^[i] K) (iterate_hasOriginInInterior Λ hK hc i).1)
+  have hV : ∀ i, 0 < V i := fun i =>
+    vol_pos_of_hasOriginInInterior (iterate_hasOriginInInterior Λ hK hc i).1
+  have hP : ∀ i, 0 < P i := fun i =>
+    mul_pos (hV i) (vol_pos_of_hasOriginInInterior
+      (hasOriginInInterior_polarBody (iterate_hasOriginInInterior Λ hK hc i).1))
+  have hr : ∀ i, V (i + 1) / V i ≤ 1 := fun i =>
+    (div_le_one (hV i)).mpr (vol_iterate_antitone hn2 ctx Λ hK hc (Nat.le_succ i))
+  have hstep : ∀ i, P i / P (i + 1) ≤ V (i + 1) / V i := by
+    intro i
+    have hr₀ := (div_pos (hV (i + 1)) (hV i)).le
+    calc
+      P i / P (i + 1) ≤ (V (i + 1) / V i) ^ (n - 1) :=
+        (div_le_iff₀ (hP (i + 1))).mpr (volume_product_iterate_step hn2 ctx Λ hK hc i)
+      _ ≤ V (i + 1) / V i := by
+        simpa only [pow_one] using pow_le_pow_of_le_one hr₀ (hr i) (show 1 ≤ n - 1 by omega)
+  have hmono : Monotone P := monotone_nat_of_le_succ fun i =>
+    (div_le_one (hP (i + 1))).mp ((hstep i).trans (hr i))
+  have hbdd : BddAbove (Set.range P) := by
+    refine ⟨vol (unitBall n) ^ 2, ?_⟩
+    rintro _ ⟨i, rfl⟩
+    have hi := iterate_hasOriginInInterior Λ hK hc i
+    exact volume_product_le_of_santalo_zero hn2 hBS hi.1 hi.2
+  have hlim := tendsto_atTop_ciSup hmono hbdd
+  have hpos : 0 < ⨆ i, P i := (hP 0).trans_le (le_ciSup hbdd 0)
+  have hquot := hlim.div (hlim.comp (tendsto_add_atTop_nat 1)) hpos.ne'
+  rw [div_self hpos.ne'] at hquot
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le hquot tendsto_const_nhds hstep hr
+
 /-- **Theorem 1.1 (3)** (`p = -n, φ ≡ 1`): if `n ≥ 2` and `K ∈ 𝒦_o` has its Santaló point at the
 origin, then there exists a sequence of volume-preserving linear transformations `ℓ_i ∈ SL(n)`
 and a radius `r₀ > 0` such that the **full sequence** `{ℓ_i Λ^i K}_i` converges in the Hausdorff
@@ -607,19 +656,14 @@ theorem theorem_1_1_part3 {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)
   have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have hp_lt1 : -(n : ℝ) < 1 := by linarith
   have hp_ne0 : -(n : ℝ) ≠ 0 := neg_ne_zero.mpr hn0.ne'
-  -- Step 1: Uniform positive volume bounds along `Λ^i K` (from Lemma 3.3 + Blaschke–Santaló).
+  -- Step 1: Uniform positive volume bounds along `Λ^i K` (from Lemma 3.5 + Blaschke–Santaló).
   have hBound : if -(n : ℝ) = 0 then BlaschkeSantaloIneq n else AGNTheorem92 n (-(n : ℝ)) := by
     simp only [hp_ne0, ↓reduceIte]
     exact agn_neg_n_of_blaschke_santalo hn hBS
   obtain ⟨v₀, hv₀_pos, hv_bounds⟩ :=
     uniform_volume_bounds_general hn2 ctx hp_lt1 Λ hBound hK hc
-  -- Volume sequence `V(Λ^i K)` is nonincreasing and bounded below by `v₀ > 0`, so it converges to `v_inf > 0`.
-  have hv_anti : Antitone (fun i => vol (Λ.op^[i] K)) := vol_iterate_antitone hn2 ctx Λ hK hc
-  have hv_bdd : BddBelow (Set.range fun i => vol (Λ.op^[i] K)) :=
-    ⟨v₀, by rintro _ ⟨i, rfl⟩; exact (hv_bounds i).1⟩
+  -- The infimum determines the radius of the limiting ball.
   let v_inf : ℝ := ⨅ i, vol (Λ.op^[i] K)
-  have hv_lim : Tendsto (fun i => vol (Λ.op^[i] K)) atTop (𝓝 v_inf) :=
-    tendsto_atTop_ciInf hv_anti hv_bdd
   have hv_inf_pos : 0 < v_inf := hv₀_pos.trans_le (le_ciInf fun i => (hv_bounds i).1)
   -- Step 2: Choose `ℓ_i ∈ SL(n)` putting `Λ^i K` in minimal surface area position (Petty [1961]).
   choose ℓ hℓ_det hℓ_min using fun i =>
@@ -652,9 +696,16 @@ theorem theorem_1_1_part3 {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)
   have hL_int : HasOriginInInterior L :=
     hasOriginInInterior_of_pos_lower_bound ha fun u => (hLbounds u).1
   have hcomp_mono : StrictMono (φ ∘ ψ) := hφ_mono.comp hψ_mono
-  have hL_cent : SatisfiesCentroidCond (-(n : ℝ)) (PosContSphere.one n) L :=
-    satisfiesCentroidCond_of_tendsto (-(n : ℝ)) (PosContSphere.one n).continuous
-      (PosContSphere.one n).pos hL_int hlim (fun k => hM_cent (φ (ψ k)))
+  -- Continuity of the Santaló point gives `s(L) = lim s(Mᵢ) = 0`.
+  obtain ⟨sL, hsL, _, hsL_cent⟩ :=
+    exists_entropyPoint_anisotropic hn2 (p := -(n : ℝ)) (by linarith) (PosContSphere.one n) ⟨0, hL_int⟩
+  have hs_lim := tendsto_entropyPoint_anisotropic hn2 (p := -(n : ℝ)) (by linarith)
+    (PosContSphere.one n) ⟨0, hL_int⟩ hlim (e := fun _ => 0)
+    (fun k => hM_int (φ (ψ k)))
+    (fun k => by simpa only [Function.comp_apply, neg_zero, translate_zero] using hM_cent (φ (ψ k))) hsL hsL_cent
+  have hs_zero : sL = 0 := tendsto_nhds_unique hs_lim tendsto_const_nhds
+  have hL_cent : SatisfiesCentroidCond (-(n : ℝ)) (PosContSphere.one n) L := by
+    simpa only [hs_zero, neg_zero, translate_zero] using hsL_cent
   -- Continuity + `SL(n)`-equivariance: `ℓ_{i_k} Λ^{i_k+1} K = Λ(ℓ_{i_k} Λ^{i_k} K) → Λ L`.
   have hlim_img : Tendsto (fun k => Λ.op (M (φ (ψ k)))) atTop (𝓝 (Λ.op L)) :=
     aff.cont_op (fun k => ⟨hM_int (φ (ψ k)), hM_cent (φ (ψ k))⟩) hL_int hlim
@@ -664,26 +715,22 @@ theorem theorem_1_1_part3 {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)
     have hi := iterate_hasOriginInInterior Λ hK hc (φ (ψ k))
     rw [Function.iterate_succ_apply']
     exact aff.affine_equivariance hi.1 (hℓ_det (φ (ψ k))) hi.2
-  -- Show `vol (Λ L) = v_inf = vol L`, hence `Λ L = L`.
-  have hVL : vol L = v_inf := by
-    have h1 := tendsto_vol_of_tendsto hL_int hlim
-    dsimp only [Function.comp_def] at h1
-    have h2 : (fun k => vol (M (φ (ψ k)))) = fun k => vol (Λ.op^[φ (ψ k)] K) := by
-      funext k; exact hM_vol (φ (ψ k))
-    rw [h2] at h1
-    exact tendsto_nhds_unique h1 (hv_lim.comp hcomp_mono.tendsto_atTop)
-  have hVL_img : vol (Λ.op L) = v_inf := by
-    have h1 := tendsto_vol_of_tendsto (Λ.op_hasOriginInInterior hL_int hL_cent) hlim_img
-    have h2 : (fun k => vol (Λ.op (M (φ (ψ k))))) = fun k => vol (Λ.op^[φ (ψ k) + 1] K) := by
-      funext k
-      rw [heq_img k, vol_linearImage_of_det_eq_one (hℓ_det (φ (ψ k)))]
-    rw [h2] at h1
-    have hshift : Tendsto (fun k => vol (Λ.op^[φ (ψ k) + 1] K)) atTop (𝓝 v_inf) :=
-      (hv_lim.comp (tendsto_add_atTop_nat 1)).comp hcomp_mono.tendsto_atTop
-    exact tendsto_nhds_unique h1 hshift
+  -- Apply the volume-product estimate along the same subsequence, with the same maps ℓᵢ.
+  have hratio := tendsto_vol_ratio_of_volume_product hn2 ctx Λ hBS hK hc
+  have hratio_sub : Tendsto (fun k => vol (Λ.op (M (φ (ψ k)))) / vol (M (φ (ψ k))))
+      atTop (𝓝 1) := by
+    refine (hratio.comp hcomp_mono.tendsto_atTop).congr fun k => ?_
+    rw [heq_img k, vol_linearImage_of_det_eq_one (hℓ_det (φ (ψ k))), hM_vol]
+    rfl
+  have hbefore := tendsto_vol_of_tendsto hL_int hlim
+  have hafter := tendsto_vol_of_tendsto (Λ.op_hasOriginInInterior hL_int hL_cent) hlim_img
+  have hVL_pos := vol_pos_of_hasOriginInInterior hL_int
+  have hVL_eq : vol (Λ.op L) = vol L :=
+    (div_eq_one_iff_eq hVL_pos.ne').mp
+      (tendsto_nhds_unique (hafter.div hbefore hVL_pos.ne') hratio_sub)
+  -- Equality in (3.3) gives ΛL = L. By [22], L is an ellipsoid in minimal position.
   have hfix : Λ.op L = L :=
-    (vol_curvatureImage_eq_iff hn2 ctx hp_lt1.ne Λ hL_int hL_cent).mp (hVL_img.trans hVL.symm)
-  -- By [MP], `L` is an origin-centered ellipsoid; since `L` is in minimal position, `L` is a ball!
+    (vol_curvatureImage_eq_iff hn2 ctx hp_lt1.ne Λ hL_int hL_cent).mp hVL_eq
   obtain ⟨A, hLA⟩ := aff.mp_fixed_point_ellipsoid hL_int hL_cent hfix
   have hL_min : IsMinimalPosition aff.surfaceArea L :=
     isMinimalPosition_of_tendsto aff.surfaceArea_cont hL_int (fun k => hℓ_min (φ (ψ k))) hlim
@@ -691,7 +738,15 @@ theorem theorem_1_1_part3 {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)
   obtain ⟨r, hrpos, hA_ball⟩ :=
     ellipsoid_minimalPosition_is_ball hn aff.isoperimetric_ball_of_eq hL_min
   have hL_ball : L = r • unitBall n := hLA.trans hA_ball
-  -- Uniqueness of radius `r = r₀` from `vol L = v_inf`.
+  -- As in part (2), monotonicity of the volumes gives the same radius for every limit.
+  have hv_anti : Antitone (fun i => vol (Λ.op^[i] K)) := vol_iterate_antitone hn2 ctx Λ hK hc
+  have hv_bdd : BddBelow (Set.range fun i => vol (Λ.op^[i] K)) :=
+    ⟨v₀, by rintro _ ⟨i, rfl⟩; exact (hv_bounds i).1⟩
+  have hv_lim : Tendsto (fun i => vol (Λ.op^[i] K)) atTop (𝓝 v_inf) :=
+    tendsto_atTop_ciInf hv_anti hv_bdd
+  have hVL : vol L = v_inf := by
+    apply tendsto_nhds_unique hbefore
+    exact (hv_lim.comp hcomp_mono.tendsto_atTop).congr fun k => (hM_vol (φ (ψ k))).symm
   have hr_eq : r = r₀ := by
     have h1 : r ^ n * vol (unitBall n) = r₀ ^ n * vol (unitBall n) := by
       have hL1 : vol L = r ^ n * vol (unitBall n) := by

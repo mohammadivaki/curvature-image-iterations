@@ -1318,6 +1318,69 @@ theorem tendsto_entropyPoint_anisotropic {n : ℕ} (hn2 : 2 ≤ n)
     (fun _ hK => exists_entropyPoint_anisotropic hn2 hp_hi φ hK)
     hLint hlim he_int he_cent heL_int heL_cent
 
+/-! ### The Santaló point -/
+
+/-- For `p = -n` and `φ = 1`, the energy at `x` equals `n V((M - x)°)`. -/
+theorem negEnergy_neg_n_one {n : ℕ} (hn : 0 < n)
+    {Q : ConvexBody (E n)} {x : E n} (hx : x ∈ interior (Q : Set (E n))) :
+    negEnergy (-(n : ℝ)) (PosContSphere.one n) Q x =
+      ENNReal.ofReal ((n : ℝ) *
+        vol (polarBody (translate Q (-x)) (hasOriginInInterior_translate_neg hx))) := by
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  rw [negEnergy_eq_ofReal_integral (PosContSphere.one n) hx, vol_polarBody hn (hasOriginInInterior_translate_neg hx)]
+  congr 1
+  have hcongr : ∫ u : Sphere n, (supportOnSphere Q u - ⟪x, u.1⟫) ^ (-(n : ℝ)) /
+        (PosContSphere.one n) u ∂(sphereMeasure n) =
+      ∫ u : Sphere n, (supportOnSphere (translate Q (-x)) u) ^ (-(n : ℝ)) ∂(sphereMeasure n) := by
+    refine integral_congr_ae (Eventually.of_forall fun u => ?_)
+    simp only [PosContSphere.one_apply, div_one]
+    rw [supportOnSphere_sub_inner_eq_translate]
+  rw [hcongr]; field_simp [hn_pos.ne']
+
+/-- Under the centering condition for `p = -n`, the Santaló point of `M` is the origin. -/
+theorem negEnergy_min_at_zero {n : ℕ} (hn2 : 2 ≤ n) {M : ConvexBody (E n)}
+    (hM : HasOriginInInterior M)
+    (hc : SatisfiesCentroidCond (-(n : ℝ)) (PosContSphere.one n) M) :
+    ∀ x ∈ M, negEnergy (-(n : ℝ)) (PosContSphere.one n) M 0 ≤
+      negEnergy (-(n : ℝ)) (PosContSphere.one n) M x := by
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  obtain ⟨sM, hsM_int, hsM_min, hsM_cent⟩ :=
+    exists_entropyPoint_anisotropic hn2 (p := -(n : ℝ)) (by linarith) (PosContSphere.one n) ⟨0, hM⟩
+  have hsM_zero : sM = 0 := by
+    have h0 := unique_translation_integral_zero (by linarith : -(n : ℝ) ≠ 1)
+      (PosContSphere.one n).continuous (PosContSphere.one n).pos
+      hM (hasOriginInInterior_translate_neg hsM_int) hc hsM_cent
+    exact neg_eq_zero.mp h0
+  rw [hsM_zero] at hsM_min
+  exact hsM_min
+
+/-- The minimizing property on p. 5 is equivalent to the integral condition in Remark 3.3. -/
+theorem santalo_zero_iff_centroid {n : ℕ} (hn2 : 2 ≤ n)
+    {K : ConvexBody (E n)} (hK : HasOriginInInterior K) :
+    (∀ x : E n, ∀ hx : x ∈ interior (K : Set (E n)),
+      vol (polarBody K hK) ≤
+        vol (polarBody (translate K (-x)) (hasOriginInInterior_translate_neg hx))) ↔
+      SatisfiesCentroidCond (-(n : ℝ)) (PosContSphere.one n) K := by
+  have hn : 0 < n := by omega
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hzero : negEnergy (-(n : ℝ)) (PosContSphere.one n) K 0 =
+      ENNReal.ofReal ((n : ℝ) * vol (polarBody K hK)) := by
+    simpa only [neg_zero, translate_zero] using negEnergy_neg_n_one hn hK
+  constructor
+  · intro hmin
+    obtain ⟨s, hs, hs_min, hs_cent⟩ :=
+      exists_entropyPoint_anisotropic hn2 (p := -(n : ℝ)) (by linarith) (PosContSphere.one n) ⟨0, hK⟩
+    have hs_zero : (0 : E n) = s := by
+      apply eq_of_negEnergy_le_min (by linarith) (PosContSphere.one n) hs hs_min (interior_subset hK)
+      rw [hzero, negEnergy_neg_n_one hn hs]
+      exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (hmin s hs) hn_pos.le)
+    simpa only [← hs_zero, neg_zero, translate_zero] using hs_cent
+  · intro hc x hx
+    have hmin := negEnergy_min_at_zero hn2 hK hc x (interior_subset hx)
+    rw [hzero, negEnergy_neg_n_one hn hx] at hmin
+    have hle := (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hn_pos.le (vol_nonneg _))).mp hmin
+    exact le_of_mul_le_mul_left hle hn_pos
+
 end
 
 end CurvatureImageIterations

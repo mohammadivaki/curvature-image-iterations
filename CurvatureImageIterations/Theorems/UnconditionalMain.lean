@@ -23,20 +23,16 @@ This module instantiates every convex-geometric, analytic, and PDE interface of
 * `CurvatureImageIterations.PDE.MPFixedPointEllipsoid` (`mp_fixed_point_ellipsoid`),
 * `CurvatureImageIterations.PDE.BCDUniqueness` (`bcd_ball_uniqueness`).
 
-## Summary of Main Results (ALL 100% Unconditional — ZERO External Hypotheses)
+## Main results
 
-* `ivaki_theorem_1_1_part1_even` and `ivaki_theorem_1_1_part1_non_even`:
-  **Theorem 1.1 (1)** — **100% unconditional** (origin-symmetric even case and non-even case).
-* `ivaki_theorem_1_1_part2`:
-  **Theorem 1.1 (2)** — **100% unconditional** (via proved Caffarelli `C^∞_+` Monge–Ampère
-  regularity and Brendle–Choi–Daskalopoulos ball uniqueness `bcd_ball_uniqueness`).
-* `ivaki_theorem_1_1_part3`:
-  **Theorem 1.1 (3)** — **100% unconditional** (via proved Caffarelli `C^∞_+` Monge–Ampère
-  regularity and Calabi–Jörgens–Pogorelov / Marini–De Philippis ellipsoid classification
-  `mp_fixed_point_ellipsoid`).
+* `ivaki_theorem_1_1_part1_even` and `ivaki_theorem_1_1_part1_non_even` give the
+  subsequential convergence of Theorem 1.1 (1).
+* `ivaki_theorem_1_1_part2` uses `bcd_ball_uniqueness` to identify the limit in part (2).
+* `ivaki_theorem_1_1_part3` uses the volume-product argument on p. 9 and the
+  classification of fixed points in `mp_fixed_point_ellipsoid`.
 * `ivaki_affine_isoperimetric_ineq`, `ivaki_affineSurfaceArea_le_image`,
-  `ivaki_volume_product_iterate_step`, `ivaki_affine_iterate_volume_bounds`:
-  **Introduction `p = -n` affine estimates** — **100% unconditional**.
+  `ivaki_volume_product_iterate_step` and `ivaki_affine_iterate_volume_bounds`
+  give the affine estimates in the introduction.
 -/
 
 open scoped RealInnerProductSpace Pointwise Topology ENNReal NNReal
@@ -392,7 +388,7 @@ private lemma uniform_volume_bounds_even {n : ℕ} (hn2 : 2 ≤ n)
 
 /-! ### Unconditional Theorem 1.1, Part (1) — Origin-symmetric even case -/
 
-/-- **Unconditional Theorem 1.1 (1), origin-symmetric even case** (ZERO external hypotheses):
+/-- **Unconditional Theorem 1.1 (1), origin-symmetric even case**:
 if `n ≥ 2`, `-n < p < 1`, `φ ∈ C_e⁺(𝕊ⁿ⁻¹)`, and `K ∈ 𝒦_e ∩ 𝒦_o`, then a subsequence of
 `{(Λ_p^φ)^i K}_i` converges in Hausdorff distance to a convex body `L ∈ 𝒦_e ∩ 𝒦_o` solving
 `φ h_L^{1-p} f_L = c` (`c > 0`). -/
@@ -530,8 +526,8 @@ theorem ivaki_theorem_1_1_part1_even {n : ℕ} (hn2 : 2 ≤ n)
 
 /-! ### Unconditional Theorem 1.1, Part (1) — Non-even case (`-n < p ≤ -n + 1`) -/
 
-/-- **Unconditional Theorem 1.1 (1), non-even case** (ZERO external hypotheses):
-if `n ≥ 2`, `-n < p ≤ -n + 1`, `φ ∈ C⁺(𝕊ⁿ⁻¹)`, and `K ∈ 𝒦_o` satisfies (3.2), then a subsequence
+/-- **Unconditional Theorem 1.1 (1), non-even case**:
+if `n ≥ 2`, `-n < p ≤ -n + 1`, `φ ∈ C⁺(𝕊ⁿ⁻¹)`, and `K ∈ 𝒦_o` satisfies Assumption 3.1 (2), then a subsequence
 of `{(Λ_p^φ)^i K}_i` converges in Hausdorff distance to a convex body `L ∈ 𝒦_o` solving
 `φ h_L^{1-p} f_L = c` (`c > 0`). -/
 theorem ivaki_theorem_1_1_part1_non_even {n : ℕ} (hn2 : 2 ≤ n)
@@ -559,7 +555,7 @@ theorem ivaki_theorem_1_1_part1_non_even {n : ℕ} (hn2 : 2 ≤ n)
 
 /-! ### Unconditional Theorem 1.1, Part (2) — Full-Sequence Convergence to a Ball -/
 
-/-- **Unconditional Theorem 1.1 (2)** (ZERO external hypotheses):
+/-- **Unconditional Theorem 1.1 (2)**:
 if `n ≥ 2`, `-n < p < 1`, `φ ≡ 1`, and `K ∈ 𝒦_o` satisfies `∫ u h_K(u)^{p-1} dσ = 0`, then the
 **full sequence** `{Λ_p^i K}_i` converges in Hausdorff distance to a unique origin-centered ball
 `r₀ • B`. -/
@@ -582,7 +578,7 @@ theorem ivaki_theorem_1_1_part2 {n : ℕ} (hn2 : 2 ≤ n)
 
 /-! ### Unconditional Theorem 1.1, Part (3) — Full-Sequence Affine Convergence to a Ball -/
 
-/-- **Unconditional Theorem 1.1 (3)** (ZERO external hypotheses):
+/-- **Unconditional Theorem 1.1 (3)**:
 if `n ≥ 2` and `K ∈ 𝒦_o` has its Santaló point at the origin, then there exist
 volume-preserving linear maps `ℓ_i ∈ SL(n)` and `r₀ > 0` such that the **full sequence**
 `{ℓ_i Λ^i K}_i` converges in Hausdorff distance to `r₀ • B`. -/
@@ -598,6 +594,20 @@ theorem ivaki_theorem_1_1_part3 {n : ℕ} (hn2 : 2 ≤ n)
   theorem_1_1_part3 hn2 (mixedVolumeContext hn2)
     (curvatureImageOp_non_even hn2 (p := -(n : ℝ)) (by linarith) (PosContSphere.one n))
     (blaschke_santalo hn2) (affineCurvatureContext hn2 (mp_fixed_point_ellipsoid hn2)) hK hc
+
+/-- Theorem 1.1 (3) with the minimizing definition of the Santaló point on p. 5. -/
+theorem ivaki_theorem_1_1_part3_of_santalo_zero {n : ℕ} (hn2 : 2 ≤ n)
+    {K : ConvexBody (E n)} (hK : HasOriginInInterior K)
+    (hs : ∀ x : E n, ∀ hx : x ∈ interior (K : Set (E n)),
+      vol (polarBody K hK) ≤
+        vol (polarBody (translate K (-x)) (hasOriginInInterior_translate_neg hx))) :
+    ∃ (ℓ : ℕ → (E n ≃ₗ[ℝ] E n)) (r₀ : ℝ),
+      (∀ i, LinearMap.det (ℓ i : E n →ₗ[ℝ] E n) = 1) ∧
+      0 < r₀ ∧
+      Tendsto (fun i => linearImage (ℓ i : E n →ₗ[ℝ] E n)
+          ((curvatureImageOp_non_even hn2 (p := -(n : ℝ)) (by linarith) (PosContSphere.one n)).op^[i] K))
+        atTop (𝓝 (r₀ • unitBall n)) :=
+  ivaki_theorem_1_1_part3 hn2 hK ((santalo_zero_iff_centroid hn2 hK).mp hs)
 
 /-! ### Unconditional Introduction `p = -n` Affine Estimates -/
 

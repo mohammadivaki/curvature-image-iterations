@@ -1,7 +1,7 @@
 import CurvatureImageIterations.Functionals.HolderJensen
 
 /-!
-# Curvature Image Operators, Equation (3.3), Lemma 3.3, and Affine Estimates
+# Curvature Image Operators, Equation (3.3), Lemma 3.5, and Affine Estimates
 
 This module formalizes Section 2, Section 3, and the Introduction's `p = -n` affine estimates of
 Mohammad N. Ivaki's *Iterations of curvature images* (Mathematika 66 (2020), 640–648):
@@ -9,11 +9,11 @@ Mohammad N. Ivaki's *Iterations of curvature images* (Mathematika 66 (2020), 640
 * `MixedVolumeContext n`: classical mixed-volume interface (Section 2: `V₁`, Minkowski mixed
   volume inequality with equality iff homothetic, Minkowski uniqueness up to translation).
 * `CurvatureImageAssumption`: the three cases of Assumption 3.1.
-* `CurvatureImageOp`: Definition 3.1 of `Λ_p^φ`, with **uniqueness proved** from Minkowski
+* `CurvatureImageOp`: Definition 3.2 of `Λ_p^φ`, with **uniqueness proved** from Minkowski
   uniqueness + our Mathlib-native `unique_translation_integral_zero`.
 * **Equation (3.3)**: `V(Λ_p^φ K) ≤ V(K)` with equality iff `Λ_p^φ K = K`.
 * **Fixed points**: `Λ_p^φ L = L` solves the `L_p` Minkowski equation `φ h_L^{1-p} f_L = const` (1.1).
-* **Lemma 3.3** (parts 1, 2, 3, plus uniform positive lower volume bound for general `K ∈ 𝒦_o`).
+* **Lemma 3.5** (parts 1, 2, 3, plus uniform positive lower volume bound for general `K ∈ 𝒦_o`).
 * **Introduction `p = -n` estimates** (lines 84–98): monotonicity of `Ω`, volume product inequality,
   affine isoperimetric inequality, and inductive volume bounds along `Λ^i K`.
 -/
@@ -100,7 +100,7 @@ theorem MixedVolumeContext.V₁_curvatureImage_self {n : ℕ} (hn : 0 < n)
     vol K
   field_simp [hn0, hI]
 
-/-! ### Assumption 3.1 and Definition 3.1 (Curvature image operator `Λ_p^φ`) -/
+/-! ### Assumption 3.1 and Definition 3.2 (Curvature image operator `Λ_p^φ`) -/
 
 /-- **Assumption 3.1** (three admissible regimes for `(p, φ, K)`). -/
 inductive CurvatureImageAssumption (n : ℕ) (p : ℝ) (φ : PosContSphere n)
@@ -137,14 +137,14 @@ theorem CurvatureImageAssumption.satisfiesCentroidCond {n : ℕ} {p : ℝ} {φ :
   | non_even _ _ _ hc => exact hc
   | isotropic _ _ _ _ hc => exact hc
 
-/-- **Definition 3.1**: the curvature image operator `Λ_p^φ : ConvexBody (E n) → ConvexBody (E n)`,
+/-- **Definition 3.2**: the curvature image operator `Λ_p^φ : ConvexBody (E n) → ConvexBody (E n)`,
 characterized by its curvature function (3.1) and centroid condition (3.2) (existence follows
 from Minkowski's existence theorem and [Ivaki2016, Lemma 3.1]). -/
 structure CurvatureImageOp {n : ℕ} (hn : 0 < n) (ctx : MixedVolumeContext n)
     (p : ℝ) (φ : PosContSphere n) where
   /-- The operator `K ↦ Λ_p^φ K`. -/
   op : ConvexBody (E n) → ConvexBody (E n)
-  /-- `Λ_p^φ K ∈ 𝒦_o` whenever `K ∈ 𝒦_o` satisfies (3.2). -/
+  /-- `Λ_p^φ K ∈ 𝒦_o` whenever `K ∈ 𝒦_o` satisfies the centering condition. -/
   op_hasOriginInInterior : ∀ {K : ConvexBody (E n)},
     HasOriginInInterior K → SatisfiesCentroidCond p φ K → HasOriginInInterior (op K)
   /-- Eq. (3.1): curvature function of `Λ_p^φ K`. -/
@@ -158,7 +158,7 @@ structure CurvatureImageOp {n : ℕ} (hn : 0 < n) (ctx : MixedVolumeContext n)
   op_symmetric : φ.IsEven → ∀ {K : ConvexBody (E n)},
     IsOriginSymmetric K → HasOriginInInterior K → IsOriginSymmetric (op K)
 
-/-- **Uniqueness in Definition 3.1 (Remark after Def. 3.1)**:
+/-- **Uniqueness in Definition 3.2 (Remark 3.3)**:
 for any `p ≠ 1`, there is at most one body `M ∈ 𝒦_o` satisfying (3.1) and (3.2). -/
 theorem curvatureImage_unique {n : ℕ} (hn : 0 < n) (ctx : MixedVolumeContext n)
     {p : ℝ} (hp1 : p ≠ 1) (φ : PosContSphere n)
@@ -314,9 +314,9 @@ theorem vol_iterate_le_initial {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeConte
   have h := vol_iterate_antitone hn2 ctx Λ hK hc (Nat.zero_le i)
   simpa using h
 
-/-! ### Lemma 3.3: Monotonicity of `𝒜_p^φ`, `Ω_p^φ`, and uniform volume bounds -/
+/-! ### Lemma 3.5: Monotonicity of `𝒜_p^φ`, `Ω_p^φ`, and uniform volume bounds -/
 
-/-- **Lemma 3.3 (1)**: for `n ≥ 2` and `p < 1`,
+/-- **Lemma 3.5 (1)**: for `n ≥ 2` and `p < 1`,
 `𝒜_p^φ(K) ≤ (V(Λ_p^φ K) / V(K))^{n-1} 𝒜_p^φ(Λ_p^φ K) ≤ 𝒜_p^φ(Λ_p^φ K)`. -/
 theorem lemma_3_3_part1 {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)
     {p : ℝ} (hp : p < 1) {φ : PosContSphere n}
@@ -370,7 +370,7 @@ theorem functionalA_iterate_monotone {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolum
   have h := lemma_3_3_part1 hn2 ctx hp Λ hi.1 hi.2
   exact h.1.trans h.2
 
-/-- **Lemma 3.3 (2) for `p ≠ 0, p < 1`**:
+/-- **Lemma 3.5 (2) for `p ≠ 0, p < 1`**:
 `Ω_p^φ(K)^{n(p-1)/(p(n-1))} ≤ Ω_p^φ(Λ_p^φ K)^{n(p-1)/(p(n-1))}`. -/
 theorem lemma_3_3_part2_ne_zero {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)
     {p : ℝ} (hp : p < 1) (hp0 : p ≠ 0) {φ : PosContSphere n}
@@ -421,7 +421,7 @@ theorem lemma_3_3_part2_ne_zero {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeCont
       field_simp [hp0, hn1_pos.ne']] at hpow
   exact hpow
 
-/-- **Lemma 3.3 (2) for `p = 0`**: `Ω_0^φ(K) ≤ Ω_0^φ(Λ_0^φ K)`. -/
+/-- **Lemma 3.5 (2) for `p = 0`**: `Ω_0^φ(K) ≤ Ω_0^φ(Λ_0^φ K)`. -/
 theorem lemma_3_3_part2_zero {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)
     {φ : PosContSphere n}
     (Λ : CurvatureImageOp (Nat.lt_of_lt_of_le (by decide) hn2) ctx 0 φ)
@@ -525,7 +525,7 @@ theorem functionalB_le_const_ne_zero {n : ℕ} (hn : 0 < n) (ctx : MixedVolumeCo
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he_le hCpos.le)
           (pow_nonneg (Nat.cast_nonneg n) n)
 
-/-- **Lemma 3.3 (3) for `p < 1, p ≠ 0`**: uniform positive lower and upper volume bounds
+/-- **Lemma 3.5 (3) for `p < 1, p ≠ 0`**: uniform positive lower and upper volume bounds
 `c_p^φ · Ω_p^φ(K)^{n(p-1)/(p(n-1))} ≤ V((Λ_p^φ)^i K) ≤ V(K)` for all `i : ℕ`. -/
 theorem lemma_3_3_part3_ne_zero {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)
     {p : ℝ} (hp : p < 1) (hp0 : p ≠ 0) {φ : PosContSphere n}
@@ -595,7 +595,7 @@ theorem lemma_3_3_part3_ne_zero {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeCont
   exact ⟨(mul_le_mul_of_nonneg_left hOm_ge hcp_pos.le).trans hlow,
     vol_iterate_le_initial hn2 ctx Λ hK hc i⟩
 
-/-- **Lemma 3.3 (3) for `p = 0`**: uniform positive lower and upper volume bounds
+/-- **Lemma 3.5 (3) for `p = 0`**: uniform positive lower and upper volume bounds
 `c_0^φ · Ω_0^φ(K)^{1/(n-1)} ≤ V((Λ_0^φ)^i K) ≤ V(K)` for all `i : ℕ`. -/
 theorem lemma_3_3_part3_zero {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)
     {φ : PosContSphere n}
@@ -659,7 +659,7 @@ theorem lemma_3_3_part3_zero {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext
   exact ⟨(mul_le_mul_of_nonneg_left hOm_pow hc0_pos.le).trans hpow,
     vol_iterate_le_initial hn2 ctx Λ hK hc i⟩
 
-/-- Corollary of Lemma 3.3 (3) for ANY `K ∈ 𝒦_o` (without assuming `K ∈ ℱ`):
+/-- Corollary of Lemma 3.5 (3) for ANY `K ∈ 𝒦_o` (without assuming `K ∈ ℱ`):
 by shifting one step to `K₁ = Λ_p^φ K ∈ ℱ_o`, there exists a uniform lower bound `v₀ > 0`
 such that `v₀ ≤ V((Λ_p^φ)^i K) ≤ V(K)` for every `i : ℕ`. -/
 theorem uniform_volume_bounds_general {n : ℕ} (hn2 : 2 ≤ n) (ctx : MixedVolumeContext n)

@@ -7,20 +7,20 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Functionals `𝒜_p^φ`, `ℬ_p^φ`, `Ω_p^φ` and Hölder / Jensen Inequalities
 
-This module formalizes Definition 3.2 and proves equations (3.4) and (3.5) (as well as the
+This module formalizes Definition 3.4 and proves equations (3.4) and (3.5) (as well as the
 Introduction's affine surface area identity and inequality for `p = -n, φ ≡ 1`) natively
 from Mathlib's Hölder and Jensen inequalities:
 
 * `PosContSphere n`: positive continuous functions `C⁺(𝕊ⁿ⁻¹)` and evenness predicate `C_e⁺(𝕊ⁿ⁻¹)`.
 * `thetaMeasure φ`: probability measure `dθ = (φ⁻¹ / ∫ φ⁻¹ dσ) dσ` on `𝕊ⁿ⁻¹`.
-* `functionalA`, `functionalB`, `functionalOmega`, `affineSurfaceArea` (Definition 3.2).
+* `functionalA`, `functionalB`, `functionalOmega`, `affineSurfaceArea` (Definition 3.4).
 * `key_identity`: Eq. (3.4), `ℬ_p^φ(Λ_p^φ K) = n^n (V(K) / V(Λ_p^φ K))^{n-1} 𝒜_p^φ(K)` for all `p ≠ 1`.
 * `holder_jensen_le`: Eq. (3.5) for `p < 1` (`p < 0`, `p = 0`, `0 < p < 1`).
 * `holder_ge`: Eq. (3.5) for `p > 1`.
 * `affineSurfaceArea_image_pow` and `affineSurfaceArea_pow_le` (Introduction, `p = -n, φ ≡ 1`).
-* Upper-bound and comparison lemmas used in Lemma 3.3 and Section 4, including the `p = 0`
+* Upper-bound and comparison lemmas used in Lemma 3.5 and Section 4, including the `p = 0`
   Jensen + Blaschke–Santaló estimate (with the corrected `h_{L - s}` in place of the
-  harmless `h_{L^s}` typo in the proof of Lemma 3.3 of arXiv:1911.04534v2).
+  harmless `h_{L^s}` typo in the proof of Lemma 3.5 of arXiv:1911.04534v2).
 -/
 
 open scoped RealInnerProductSpace Pointwise Topology ENNReal NNReal
@@ -184,7 +184,7 @@ theorem invIntegral_one {n : ℕ} (hn : 0 < n) :
     invIntegral (PosContSphere.one n) = (n : ℝ) * vol (unitBall n) := by
   simp [invIntegral, sphereMeasure_real_univ hn]
 
-/-- The probability measure `dθ = (φ⁻¹ / ∫ φ⁻¹ dσ) dσ` from Definition 3.2. -/
+/-- The probability measure `dθ = (φ⁻¹ / ∫ φ⁻¹ dσ) dσ` from Definition 3.4. -/
 def thetaMeasure {n : ℕ} (φ : PosContSphere n) : Measure (Sphere n) :=
   (sphereMeasure n).withDensity fun u => ENNReal.ofReal ((φ u)⁻¹ / invIntegral φ)
 
@@ -235,7 +235,7 @@ theorem exp_integral_theta_le {n : ℕ} (hn : 0 < n) (φ : PosContSphere n)
   exact convexOn_exp.map_integral_le Real.continuous_exp.continuousOn isClosed_univ
     (Eventually.of_forall fun _ => Set.mem_univ _) hint1 hint2
 
-/-! ### Definition 3.2: Functionals `𝒜_p^φ`, `ℬ_p^φ`, `Ω_p^φ`, and `Ω` -/
+/-! ### Definition 3.4: Functionals `𝒜_p^φ`, `ℬ_p^φ`, `Ω_p^φ`, and `Ω` -/
 
 /-- `I_p^φ(K) = ∫_{𝕊ⁿ⁻¹} h_K(u)^p / φ(u) dσ(u)`. -/
 def lpSupportIntegral {n : ℕ} (p : ℝ) (φ : PosContSphere n) (K : ConvexBody (E n)) : ℝ :=
@@ -253,7 +253,7 @@ theorem lpSupportIntegral_zero {n : ℕ} (φ : PosContSphere n) (K : ConvexBody 
     lpSupportIntegral 0 φ K = invIntegral φ := by
   simp [lpSupportIntegral, invIntegral, one_div]
 
-/-- Functional `𝒜_p^φ(K)` from Definition 3.2. -/
+/-- Functional `𝒜_p^φ(K)` from Definition 3.4. -/
 def functionalA {n : ℕ} (p : ℝ) (φ : PosContSphere n) (K : ConvexBody (E n)) : ℝ :=
   if p = 0 then
     vol K * Real.exp
@@ -262,7 +262,7 @@ def functionalA {n : ℕ} (p : ℝ) (φ : PosContSphere n) (K : ConvexBody (E n)
   else
     vol K * (lpSupportIntegral p φ K) ^ (-(n : ℝ) / p)
 
-/-- Functional `Ω_p^φ(K)` from Definition 3.2 (evaluated at a curvature function `f ∈ C⁺(𝕊ⁿ⁻¹)`). -/
+/-- Functional `Ω_p^φ(K)` from Definition 3.4 (evaluated at a curvature function `f ∈ C⁺(𝕊ⁿ⁻¹)`). -/
 def functionalOmega {n : ℕ} (p : ℝ) (φ : PosContSphere n) (f : PosContSphere n) : ℝ :=
   if p = 0 then
     Real.exp
@@ -271,7 +271,7 @@ def functionalOmega {n : ℕ} (p : ℝ) (φ : PosContSphere n) (f : PosContSpher
   else
     ∫ u : Sphere n, (φ u) ^ (1 / (p - 1)) * (f u) ^ (p / (p - 1)) ∂(sphereMeasure n)
 
-/-- Functional `ℬ_p^φ(K)` from Definition 3.2 (evaluated at `K` and curvature function `f`). -/
+/-- Functional `ℬ_p^φ(K)` from Definition 3.4 (evaluated at `K` and curvature function `f`). -/
 def functionalB {n : ℕ} (p : ℝ) (φ : PosContSphere n)
     (K : ConvexBody (E n)) (f : PosContSphere n) : ℝ :=
   if p = 0 then
@@ -282,7 +282,7 @@ def functionalB {n : ℕ} (p : ℝ) (φ : PosContSphere n)
     (vol K) ^ (1 - (n : ℝ)) *
       (functionalOmega p φ f) ^ ((n : ℝ) * (p - 1) / p)
 
-/-- Affine surface area `Ω(K) = Ω_{-n}^1(K) = ∫_{𝕊ⁿ⁻¹} f_K^{n/(n+1)} dσ` (Introduction & Def. 3.2). -/
+/-- Affine surface area `Ω(K) = Ω_{-n}^1(K) = ∫_{𝕊ⁿ⁻¹} f_K^{n/(n+1)} dσ` (Introduction & Def. 3.4). -/
 def affineSurfaceArea {n : ℕ} (f : PosContSphere n) : ℝ :=
   functionalOmega (-(n : ℝ)) (PosContSphere.one n) f
 
@@ -1030,7 +1030,7 @@ theorem affineSurfaceArea_pow_le {n : ℕ} (hn : 0 < n)
     _ = ((n : ℝ) ^ n * (n : ℝ)) * ((vol L) ^ ((n : ℝ) - 1) * vol L) * vol (polarBody L hL) := by ring
     _ = (n : ℝ) ^ (n + 1) * (vol L) ^ n * vol (polarBody L hL) := by rw [hnn, hKn]
 
-/-! ### Comparison and uniform upper-bound lemmas for Lemma 3.3 and Section 4 -/
+/-! ### Comparison and uniform upper-bound lemmas for Lemma 3.5 and Section 4 -/
 
 /-- Uniform upper bound on `𝒜_p^φ(K)` from a uniform positive lower bound `a ≤ h_K`. -/
 theorem functionalA_le_of_supportOnSphere_ge {n : ℕ} (hn : 0 < n) (p : ℝ) (φ : PosContSphere n)
@@ -1182,10 +1182,10 @@ theorem exists_const_functionalA_le_one {n : ℕ} (hn : 0 < n) {p : ℝ} (hp0 : 
       _ = M ^ ((n : ℝ) / p) * (vol K *
             (lpSupportIntegral p (PosContSphere.one n) K) ^ (-(n : ℝ) / p)) := by ring
 
-/-- **Logarithmic (`p = 0`) Jensen + Blaschke–Santaló bound** (Lemma 3.3 proof, line 247):
+/-- **Logarithmic (`p = 0`) Jensen + Blaschke–Santaló bound** (Lemma 3.5 proof, line 247):
 given `s ∈ int L` satisfying Blaschke–Santaló `V(L) V((L - s)°) ≤ V(B)²`,
 `ℬ_0^φ(L) ≤ n^n 𝒜_0^φ(L - s) ≤ n^n V(L) (∫ (φ h_{L-s}^n)⁻¹ dσ / ∫ φ⁻¹ dσ) ≤ c_φ`.
-(Note: corrects the harmless typographical subscript `h_{L^s}` in the proof of Lemma 3.3 of
+(Note: corrects the harmless typographical subscript `h_{L^s}` in the proof of Lemma 3.5 of
 arXiv:1911.04534v2 to `h_{L - s}`.) -/
 theorem functionalB_zero_le_of_blaschke_santalo {n : ℕ} (hn : 0 < n) (φ : PosContSphere n) :
     ∃ c_φ > 0, ∀ {L : ConvexBody (E n)} {s : E n} (hs : s ∈ interior (L : Set (E n)))

@@ -5,7 +5,7 @@ import CurvatureImageIterations.ConvexGeometry.EntropyPoint
 
 This module completes [Ivaki2016, Lemma 3.1, Theorem 7.1] for the isotropic regime (`φ ≡ 1`,
 `-n ≤ p < 1`) via Busemann's Theorem 1.12 and Guan–Ni hyperplane reflection, and constructs the
-curvature image operator `CurvatureImageOp` unconditionally for all regimes of Assumption 3.1:
+curvature image operator `CurvatureImageOp` in the cases needed for Theorem 1.1:
 
 * `exists_entropyPoint_isotropic` (`2 ≤ n`, `p < 1`, `φ ≡ 1`): existence and variational
   characterization of the unique interior entropy point `e_p(M) ∈ int M`.
@@ -2032,7 +2032,7 @@ theorem tendsto_entropyPoint_isotropic {n : ℕ} (hn2 : 2 ≤ n) {p : ℝ} (hp :
       exact hmid.not_ge (heL_max _ hm_mem)
     exact ⟨τ, hτ_mono, hq_eq ▸ hq_lim⟩
 
-/-! ### Unconditional construction of `CurvatureImageOp` for all regimes -/
+/-! ### Unconditional construction of `CurvatureImageOp` for Theorem 1.1 -/
 
 /-- Helper: `curvatureImageFn hn p φ K hK` has vanishing centroid integral whenever `K`
 satisfies `SatisfiesCentroidCond p φ K`. -/

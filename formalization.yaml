@@ -15,7 +15,7 @@ formalization:
   mathlib_rev: "v4.37.0"
   paperlib_rev: "v4.37.0"
   library: "CurvatureImageIterations"
-  source_lines: 30497
+  source_lines: 30605
   sorry_count: 0
   admit_count: 0
   custom_axioms: []
@@ -23,7 +23,7 @@ formalization:
     - "propext"
     - "Classical.choice"
     - "Quot.sound"
-  verification_command: "lake build CurvatureImageIterations && lake env lean Verify.lean"
+  verification_command: "lake build CurvatureImageIterations && lake env lean Verify.lean && lake exe axioms --root CurvatureImageIterations"
 
 results:
   - paper_ref: "Section 2 (Support functions & Hausdorff distance)"
@@ -68,15 +68,18 @@ results:
       - "CurvatureImageIterations.exists_outerNormal_inward_mem_interior"
       - "CurvatureImageIterations.lintegral_norm_sub_rpow_eq_top"
     file: "CurvatureImageIterations/ConvexGeometry/BusemannAndDivergence.lean"
-  - paper_ref: "[Ivaki2016, Lemma 3.1] Anisotropic entropy points (p <= -n + 1)"
+  - paper_ref: "[Ivaki2016, Lemma 3.1] Anisotropic entropy points (p <= -n + 1) and the Santalo point (p. 5, Remark 3.3)"
     declarations:
       - "CurvatureImageIterations.satisfiesCentroidCond_of_isLocalExtremum_rpow"
       - "CurvatureImageIterations.satisfiesCentroidCond_of_isLocalMin_log"
       - "CurvatureImageIterations.negEnergy_eq_top_of_not_mem_interior"
       - "CurvatureImageIterations.exists_entropyPoint_anisotropic"
       - "CurvatureImageIterations.tendsto_entropyPoint_anisotropic"
+      - "CurvatureImageIterations.negEnergy_neg_n_one"
+      - "CurvatureImageIterations.negEnergy_min_at_zero"
+      - "CurvatureImageIterations.santalo_zero_iff_centroid"
     file: "CurvatureImageIterations/ConvexGeometry/EntropyPoint.lean"
-  - paper_ref: "[Ivaki2016, Lemma 3.1] & Definition 3.1 (Isotropic entropy points & unconditional Lambda_p^phi)"
+  - paper_ref: "[Ivaki2016, Lemma 3.1] & Definition 3.2 (Isotropic entropy points for p < 1 and the operators used in Theorem 1.1)"
     declarations:
       - "CurvatureImageIterations.exists_entropyPoint_isotropic"
       - "CurvatureImageIterations.tendsto_entropyPoint_isotropic"
@@ -85,18 +88,20 @@ results:
       - "CurvatureImageIterations.curvatureImageEven"
       - "CurvatureImageIterations.curvatureImageEven_spec"
     file: "CurvatureImageIterations/ConvexGeometry/IsotropicEntropyAndOp.lean"
-  - paper_ref: "General Blaschke-Santalo inequality & [AGN, Theorem 9.2]"
+  - paper_ref: "Blaschke-Santalo inequality and the estimate used from [1, Theorem 9.2]"
     declarations:
       - "CurvatureImageIterations.blaschke_santalo"
       - "CurvatureImageIterations.agn_theorem_9_2"
     file: "CurvatureImageIterations/ConvexGeometry/BlaschkeSantalo.lean"
-  - paper_ref: "Definition 3.2, Eq. (3.4), Eq. (3.5), & Introduction affine identities"
+  - paper_ref: "Definition 3.4, Eq. (3.4), Eq. (3.5), & Introduction affine identities"
     declarations:
       - "CurvatureImageIterations.functionalA"
       - "CurvatureImageIterations.functionalB"
       - "CurvatureImageIterations.functionalOmega"
       - "CurvatureImageIterations.affineSurfaceArea"
       - "CurvatureImageIterations.functionalA_smul"
+      - "CurvatureImageIterations.functionalA_le_of_supportOnSphere_ge"
+      - "CurvatureImageIterations.exists_const_functionalA_le_one"
       - "CurvatureImageIterations.key_identity"
       - "CurvatureImageIterations.affineSurfaceArea_image_pow"
       - "CurvatureImageIterations.holder_jensen_le"
@@ -104,7 +109,7 @@ results:
       - "CurvatureImageIterations.affineSurfaceArea_pow_le"
       - "CurvatureImageIterations.functionalB_zero_le_of_blaschke_santalo"
     file: "CurvatureImageIterations/Functionals/HolderJensen.lean"
-  - paper_ref: "Assumption 3.1, Definition 3.1, Eq. (3.3), Lemma 3.3, & Introduction p = -n bounds"
+  - paper_ref: "Assumption 3.1, Definition 3.2, Eq. (3.3), Lemma 3.5, & Introduction p = -n bounds"
     declarations:
       - "CurvatureImageIterations.CurvatureImageAssumption"
       - "CurvatureImageIterations.CurvatureImageOp"
@@ -143,32 +148,53 @@ results:
       - "CurvatureImageIterations.minimalPosition_C0_bounds"
       - "CurvatureImageIterations.affineCurvatureContext"
     file: "CurvatureImageIterations/Operators/AffineGeometry.lean"
-  - paper_ref: "Gnomonic Monge-Ampere measure equation & Caffarelli C^1 / C^{1,1} / C^infty_+ regularity"
+  - paper_ref: "Monge-Ampere measure in gnomonic coordinates"
     declarations:
       - "CurvatureImageIterations.mongeAmpereMeasure_gnomonicSupportFn_eq"
       - "CurvatureImageIterations.mongeAmpereMeasure_gnomonicSupportFn_lp"
+    file: "CurvatureImageIterations/PDE/GnomonicMongeAmpere.lean"
+  - paper_ref: "Strict convexity and first derivative estimates"
+    declarations:
       - "CurvatureImageIterations.unique_outerNormal_of_hasCurvatureFn"
       - "CurvatureImageIterations.unique_supportPoint_of_hasCurvatureFn"
       - "CurvatureImageIterations.contDiff_one_gnomonicSupportFn"
       - "CurvatureImageIterations.exists_holderOnWith_gradient_gnomonicSupportFn"
+    file: "CurvatureImageIterations/PDE/CaffarelliStrictConvex.lean"
+  - paper_ref: "Interior quadratic upper bounds for the Monge-Ampere equation"
+    declarations:
       - "CurvatureImageIterations.exists_quad_upper_of_near_quadratic_mongeAmpere"
+    file: "CurvatureImageIterations/PDE/CaffarelliC11.lean"
+  - paper_ref: "Lipschitz estimates for the gradient in gnomonic coordinates"
+    declarations:
       - "CurvatureImageIterations.exists_global_lipschitz_grad_gnomonicSupportFn"
+    file: "CurvatureImageIterations/PDE/GnomonicC11.lean"
+  - paper_ref: "Smoothness of solutions and the Gauss curvature equation"
+    declarations:
       - "CurvatureImageIterations.contDiff_infty_gnomonicSupportFn_lp"
       - "CurvatureImageIterations.isSmoothStrictlyConvex_and_gaussCurvature_of_lp_minkowski"
     file: "CurvatureImageIterations/PDE/CaffarelliSmoothness.lean"
-  - paper_ref: "[MP] Marini-De Philippis (2014) unconditional ellipsoid classification for p = -n (all n >= 2)"
+  - paper_ref: "[22] Marini-De Philippis (2014), classification of fixed points for p = -n (all n >= 2)"
     declarations:
       - "CurvatureImageIterations.mp_fixed_point_ellipsoid"
     file: "CurvatureImageIterations/PDE/MPFixedPointEllipsoid.lean"
-  - paper_ref: "[BCD] Brendle-Choi-Daskalopoulos (2017) unconditional ball uniqueness for -n < p < 1 (all n >= 2)"
+  - paper_ref: "Theorem 1.1 (2), planar classification by Sturm comparison"
     declarations:
       - "CurvatureImageIterations.eq_smul_unitBall_of_tangential_grad_zero"
       - "CurvatureImageIterations.bcd_ball_uniqueness_unit_two"
+    file: "CurvatureImageIterations/PDE/BCDPlanar.lean"
+  - paper_ref: "Maximum principles and derivative identities for the higher-dimensional case of Theorem 1.1 (2)"
+    declarations:
       - "CurvatureImageIterations.eqOn_const_of_bcdOp_nonneg_of_isMaxOn_ball"
       - "CurvatureImageIterations.eq_const_of_bcdOp_nonneg"
       - "CurvatureImageIterations.exists_orth_diag_hessian"
       - "CurvatureImageIterations.log_det_hessian_derivs_at_zero"
+    file: "CurvatureImageIterations/PDE/BCDOperator.lean"
+  - paper_ref: "Differential identity in the proof of the classification used from [4]"
+    declarations:
       - "CurvatureImageIterations.bcdOp_bcdZ_at_northPole"
+    file: "CurvatureImageIterations/PDE/BCDFormula.lean"
+  - paper_ref: "Theorem 1.1 (2), ball uniqueness for -n < p < 1 and n >= 2"
+    declarations:
       - "CurvatureImageIterations.bcd_uniqueness_unit_le_half"
       - "CurvatureImageIterations.bcd_uniqueness_unit_gt_half"
       - "CurvatureImageIterations.bcd_ball_uniqueness"
@@ -180,15 +206,19 @@ results:
       - "CurvatureImageIterations.theorem_1_1_part1_even"
       - "CurvatureImageIterations.theorem_1_1_part1_non_even"
       - "CurvatureImageIterations.theorem_1_1_part2"
+      - "CurvatureImageIterations.firstCoordReflection_det"
       - "CurvatureImageIterations.ellipsoid_minimalPosition_is_ball"
+      - "CurvatureImageIterations.volume_product_le_of_santalo_zero"
+      - "CurvatureImageIterations.tendsto_vol_ratio_of_volume_product"
       - "CurvatureImageIterations.theorem_1_1_part3"
     file: "CurvatureImageIterations/Theorems/MainTheorem.lean"
-  - paper_ref: "Theorem 1.1 (100% Unconditional Parts 1, 2, and 3 & Intro affine estimates)"
+  - paper_ref: "Theorem 1.1 (1)-(3) and the affine estimates in the introduction"
     declarations:
       - "CurvatureImageIterations.ivaki_theorem_1_1_part1_even"
       - "CurvatureImageIterations.ivaki_theorem_1_1_part1_non_even"
       - "CurvatureImageIterations.ivaki_theorem_1_1_part2"
       - "CurvatureImageIterations.ivaki_theorem_1_1_part3"
+      - "CurvatureImageIterations.ivaki_theorem_1_1_part3_of_santalo_zero"
       - "CurvatureImageIterations.ivaki_affine_isoperimetric_ineq"
       - "CurvatureImageIterations.ivaki_affineSurfaceArea_le_image"
       - "CurvatureImageIterations.ivaki_volume_product_iterate_step"
@@ -205,6 +235,6 @@ results:
     file: "CurvatureImageIterations/Examples/ConcreteInstances.lean"
 
 notes:
-  - "Source text formalized: arXiv:1911.04534v2 (Mar 2020, post-referee revision), published as Mathematika 66 (2020), 640-648, DOI 10.1112/mtk.12037."
-  - "Minor harmless subscript typo noted in arXiv:1911.04534v2 (proof of Lemma 3.3, p = 0 case): the displayed inequality writes h_{L^s}^n in the denominator instead of h_{L - s}^n (since the radial function of L^s = (L - s)^* is 1 / h_{L - s}). The Lean proof (functionalB_zero_le_of_blaschke_santalo) uses h_{L - s} and vol_polarBody."
-  - "ALL THREE PARTS of Theorem 1.1 (ivaki_theorem_1_1_part1_even, ivaki_theorem_1_1_part1_non_even, ivaki_theorem_1_1_part2, ivaki_theorem_1_1_part3) and all Introduction p = -n affine estimates are proved 100% unconditionally with ZERO external hypotheses of any kind. Every convex-geometric, analytic, and Monge-Ampere PDE foundation (mixed volumes, Aleksandrov-Fenchel/Minkowski inequality & uniqueness, isoperimetric equality, Urysohn inequality, Minkowski existence, Busemann's theorem, anisotropic & isotropic entropy points, construction of Lambda_p^phi, general non-symmetric Blaschke-Santalo, [AGN Thm 9.2], [Ivaki2016 Thm 7.4 & 7.6] C^0 estimates & continuity, [Lutwak90 (7.12)] SL(n)-equivariance, [Petty61] minimal surface area position & C^0 bounds, Caffarelli C^1 / C^{1,1} / C^{2,alpha} / C^infty_+ Monge-Ampere regularity, [MP] Calabi-Jorgens-Pogorelov ellipsoid classification, and [BCD] Brendle-Choi-Daskalopoulos ball uniqueness for all n >= 2 and -n < p < 1 without origin-symmetry) is proved unconditionally from Mathlib + PaperLib primitives."
+  - "The formalization follows arXiv:1911.04534v2 (16 March 2020)."
+  - "Page 1. In the definition of the surface area measure, H^n should read H^{n-1}."
+  - "Page 8, Lemma 3.5 (3). For p = 0 the Jensen estimate uses h_{L-s} in place of h_{L^s}. See functionalB_zero_le_of_blaschke_santalo."

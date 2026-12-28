@@ -41,7 +41,7 @@ open CurvatureImageIterations
 #print axioms exists_const_functionalA_le_one
 #print axioms functionalB_zero_le_of_blaschke_santalo
 
--- Curvature image operator, Eq. (3.3), Lemma 3.3, affine estimates
+-- Curvature image operator, Eq. (3.3), Lemma 3.5, affine estimates
 #print axioms curvatureImage_unique
 #print axioms vol_curvatureImage_le
 #print axioms vol_curvatureImage_eq_iff
@@ -65,6 +65,8 @@ open CurvatureImageIterations
 #print axioms theorem_1_1_part2
 #print axioms firstCoordReflection_det
 #print axioms ellipsoid_minimalPosition_is_ball
+#print axioms volume_product_le_of_santalo_zero
+#print axioms tendsto_vol_ratio_of_volume_product
 #print axioms theorem_1_1_part3
 
 -- Concrete ball computations & non-vacuity
@@ -96,6 +98,9 @@ open CurvatureImageIterations
 #print axioms negEnergy_eq_top_of_not_mem_interior
 #print axioms exists_entropyPoint_anisotropic
 #print axioms tendsto_entropyPoint_anisotropic
+#print axioms negEnergy_neg_n_one
+#print axioms negEnergy_min_at_zero
+#print axioms santalo_zero_iff_centroid
 #print axioms exists_entropyPoint_isotropic
 #print axioms tendsto_entropyPoint_isotropic
 #print axioms curvatureImageOp_non_even
@@ -150,11 +155,12 @@ open CurvatureImageIterations
 #print axioms bcd_uniqueness_unit_gt_half
 #print axioms bcd_ball_uniqueness
 
--- 100% Unconditional Main Theorems of Ivaki (2020) (ZERO external hypotheses)
+-- Theorem 1.1 and the affine estimates in the introduction
 #print axioms ivaki_theorem_1_1_part1_even
 #print axioms ivaki_theorem_1_1_part1_non_even
 #print axioms ivaki_theorem_1_1_part2
 #print axioms ivaki_theorem_1_1_part3
+#print axioms ivaki_theorem_1_1_part3_of_santalo_zero
 #print axioms ivaki_affine_isoperimetric_ineq
 #print axioms ivaki_affineSurfaceArea_le_image
 #print axioms ivaki_volume_product_iterate_step

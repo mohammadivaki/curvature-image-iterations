@@ -9,7 +9,7 @@ This module proves all geometric and analytic fields of `AffineCurvatureContext`
 for `2 ≤ n`, leaving only the published PDE rigidity theorem of Marini–De Philippis `[MP]`
 (`MPFixedPointEllipsoid`) as an explicit theorem hypothesis:
 
-* `santalo_sl_invariant`: `SL(n)`-invariance of the Santaló point (`s(ℓ M) = ℓ s(M)`).
+* `santalo_sl_invariant`: preservation of the condition `s(M) = 0` under `SL(n)`.
 * `integral_sphere_homog_sl`: spherical `SL(n)` homogeneous change-of-variables identity
   `∫ H₁(S u) H₂(u)^{-(n+1)} dσ = ∫ H₁(v) H₂(S⁻¹ v)^{-(n+1)} dσ`, proved via polar coordinates.
 * `affine_equivariance`: `[Lutwak90, (7.12)]`, `Λ(ℓ M) = ℓ (Λ M)` for `ℓ ∈ SL(n)`.
@@ -107,15 +107,8 @@ theorem santalo_sl_invariant {n : ℕ} (hn2 : 2 ≤ n)
   have hVpos : 0 < vol M := vol_pos_of_hasOriginInInterior hM
   let M' : ConvexBody (E n) := linearImage (ℓ : E n →ₗ[ℝ] E n) M
   have hM' : HasOriginInInterior M' := hasOriginInInterior_linearImage hM
-  -- Step 1: `0` minimizes `negEnergy (-n) 1 M` over `M`.
-  obtain ⟨sM, hsM_int, hsM_min, hsM_cent⟩ :=
-    exists_entropyPoint_anisotropic hn2 (p := -(n : ℝ)) (by linarith) (PosContSphere.one n) ⟨0, hM⟩
-  have hsM_zero : sM = 0 := by
-    have h0 := unique_translation_integral_zero (by linarith : -(n : ℝ) ≠ 1)
-      (PosContSphere.one n).continuous (PosContSphere.one n).pos
-      hM (hasOriginInInterior_translate_neg hsM_int) hc hsM_cent
-    exact neg_eq_zero.mp h0
-  rw [hsM_zero] at hsM_min
+  -- Step 1: The origin minimizes the polar volume of translates of M.
+  have hsM_min := negEnergy_min_at_zero hn2 hM hc
   -- Step 2: For any `y ∈ int M`, `vol ((M' - ℓ y)°) = vol ((M - y)°)`.
   have hpol_eq : ∀ {y : E n} (hy : y ∈ interior (M : Set (E n)))
       (hy' : ℓ y ∈ interior (M' : Set (E n))),
@@ -161,24 +154,11 @@ theorem santalo_sl_invariant {n : ℕ} (hn2 : 2 ≤ n)
     have hzy : z = y := by dsimp [y]; rw [← hzs]; exact (ℓ.symm_apply_apply z).symm
     rwa [← hzy]
   have hly : ℓ y = s' := ℓ.apply_symm_apply s'
-  have hE_eq : ∀ {Q : ConvexBody (E n)} {x : E n} (hx : x ∈ interior (Q : Set (E n))),
-      negEnergy (-(n : ℝ)) (PosContSphere.one n) Q x =
-        ENNReal.ofReal ((n : ℝ) * vol (polarBody (translate Q (-x)) (hasOriginInInterior_translate_neg hx))) := by
-    intro Q x hx
-    rw [negEnergy_eq_ofReal_integral (PosContSphere.one n) hx, vol_polarBody hn (hasOriginInInterior_translate_neg hx)]
-    congr 1
-    have hcongr : ∫ u : Sphere n, (supportOnSphere Q u - ⟪x, u.1⟫) ^ (-(n : ℝ)) /
-          (PosContSphere.one n) u ∂(sphereMeasure n) =
-        ∫ u : Sphere n, (supportOnSphere (translate Q (-x)) u) ^ (-(n : ℝ)) ∂(sphereMeasure n) := by
-      refine integral_congr_ae (Eventually.of_forall fun u => ?_)
-      simp only [PosContSphere.one_apply, div_one]
-      rw [supportOnSphere_sub_inner_eq_translate]
-    rw [hcongr]; field_simp [hn_pos.ne']
   have hE0_le : negEnergy (-(n : ℝ)) (PosContSphere.one n) M' 0 ≤
       negEnergy (-(n : ℝ)) (PosContSphere.one n) M' s' := by
     have hmin_y := hsM_min y (interior_subset hy_int)
-    rw [hE_eq hM, hE_eq hy_int] at hmin_y
-    rw [hE_eq hM', hE_eq hs'_int]
+    rw [negEnergy_neg_n_one hn hM, negEnergy_neg_n_one hn hy_int] at hmin_y
+    rw [negEnergy_neg_n_one hn hM', negEnergy_neg_n_one hn hs'_int]
     have h0_eq : vol (polarBody (translate M' (-0)) (hasOriginInInterior_translate_neg hM')) =
         vol (polarBody (translate M (-0)) (hasOriginInInterior_translate_neg hM)) := by
       have hM'_0 : (0 : E n) ∈ interior (M' : Set (E n)) := hM'
