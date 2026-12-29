@@ -23,7 +23,7 @@ formalization:
     - "propext"
     - "Classical.choice"
     - "Quot.sound"
-  verification_command: "lake build CurvatureImageIterations && lake env lean Verify.lean && lake exe axioms --root CurvatureImageIterations"
+  verification_command: "lake build CurvatureImageIterations && lake env lean Verify.lean && lake env lean --run Replay.lean && lake exe axioms --root CurvatureImageIterations"
 
 results:
   - paper_ref: "Section 2 (Support functions & Hausdorff distance)"

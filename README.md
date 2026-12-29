@@ -96,6 +96,9 @@ With [elan](https://github.com/leanprover/elan) installed, run the following com
 1. `lake exe cache get`
 2. `lake build CurvatureImageIterations`
 3. `lake env lean Verify.lean`
-4. `lake exe axioms --root CurvatureImageIterations`
+4. `lake env lean --run Replay.lean`
+5. `lake exe axioms --root CurvatureImageIterations`
 
-The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean, mathlib, PaperLib and TauCeti. [Verify.lean](Verify.lean) lists the axioms of 126 declarations. The last command audits the entire library. The only axioms reported are `propext`, `Classical.choice` and `Quot.sound`. The library contains no `sorry`, `admit` or custom axioms.
+The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean, mathlib, PaperLib and TauCeti. [Verify.lean](Verify.lean) checks all project declarations for incomplete proofs and unexpected axioms. It also lists the axiom dependencies of 126 declarations. The only axioms reported are `propext`, `Classical.choice` and `Quot.sound`. The library contains no `sorry`, `admit` or custom axioms.
+
+[Replay.lean](Replay.lean) rechecks the project declarations in Lean’s kernel over the external imports. The last command runs the separate axiom audit for the entire library.
