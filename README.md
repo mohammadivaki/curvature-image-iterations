@@ -50,8 +50,8 @@ Throughout, $n\geq 2$, the origin lies in the interior of $K$ and $\varphi$ is p
 - [Volume and polar bodies](CurvatureImageIterations/ConvexGeometry/VolumeAndBlaschke.lean) · Continuity of volume, the Blaschke selection theorem and the polar volume formula. `tendsto_vol_of_tendsto`, `blaschke_selection`, `vol_polarBody`.
 - [Mixed volumes](CurvatureImageIterations/ConvexGeometry/MixedVolumeBridge.lean) · Minkowski’s inequality and its equality case, continuity of surface area and the equality case of the isoperimetric inequality. `mixedVolumeContext`, `surfaceArea_cont`, `isoperimetric_ball_of_eq`.
 - [Minkowski’s existence theorem](CurvatureImageIterations/ConvexGeometry/MinkowskiExistence.lean) · A positive continuous function on the sphere with vanishing first moment is the curvature function of a convex body. For even data one may choose the body origin-symmetric. `minkowski_existence`, `minkowski_existence_even`.
-- [Santaló point](CurvatureImageIterations/ConvexGeometry/EntropyPoint.lean) · The origin minimizes $V((K-x)^\ast)$ over $x\in\operatorname{int}K$ if and only if $K$ satisfies the integral condition for $p=-n$ and $\varphi\equiv 1$. `santalo_zero_iff_centroid`.
-- [Blaschke–Santaló inequality](CurvatureImageIterations/ConvexGeometry/BlaschkeSantalo.lean) · There exists $s\in\operatorname{int}L$ such that
+- [Santaló point](CurvatureImageIterations/ConvexGeometry/EntropyPoint.lean) · The origin minimizes $V((K-x)^\ast)$ over $x\in\mathrm{int}\thinspace K$ if and only if $K$ satisfies the integral condition for $p=-n$ and $\varphi\equiv 1$. `santalo_zero_iff_centroid`.
+- [Blaschke–Santaló inequality](CurvatureImageIterations/ConvexGeometry/BlaschkeSantalo.lean) · There exists $s\in\mathrm{int}\thinspace L$ such that
 
   <div align="center">
 
